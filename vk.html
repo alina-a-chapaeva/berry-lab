@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Berry Lab · VK ID</title>
+<style>body{background:#fff9f7;color:#65263e;font:18px/1.5 system-ui;margin:12vh auto;padding:24px;max-width:480px}button{background:#65263e;color:white;font:inherit;border:0;border-radius:20px;padding:12px 24px;cursor:pointer}</style>
+<h1>Berry Lab · VK ID</h1>
+<p id="status">Начни подключение на Mac в Berry Lab API → 3 VK ID.</p>
+<button hidden>Вернуться в Berry Lab</button>
+<script>
+'use strict';
+const q=new URLSearchParams(location.search);
+history.replaceState(null,'',location.pathname);
+const msg=document.querySelector('#status'), button=document.querySelector('button');
+const keys=['code','state','device_id'];
+if(q.has('error')) msg.textContent='VK не подтвердил доступ. Повтори вход из Berry Lab.';
+else if(/^[A-Za-z0-9_-]{43}$/.test(q.get('state')) && keys.every(k=>q.getAll(k).length===1 && q.get(k) && q.get(k).length<=2048)){
+  msg.textContent='Если ты начала вход в Berry Lab на этом Mac, нажми кнопку, чтобы передать одноразовый код в приложение.';
+  button.hidden=false;
+  button.onclick=()=>{
+    const dest=new URL('http://127.0.0.1:3455/callback/');
+    for(const k of keys) dest.searchParams.set(k,q.get(k));
+    location.replace(dest.href);
+  };
+}
+</script></html>
